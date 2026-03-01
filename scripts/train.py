@@ -70,7 +70,7 @@ def main() -> None:
 
     # Create model
     model = UNet(
-        in_channels=config.model.encoder_channels[0] if False else config.data.in_channels,
+        in_channels=config.data.in_channels,
         out_channels=config.model.out_channels,
         encoder_channels=config.model.encoder_channels,
         bottleneck_channels=config.model.bottleneck_channels,

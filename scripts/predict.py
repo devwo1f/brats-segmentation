@@ -98,15 +98,14 @@ def main() -> None:
             for i in range(preds_bin.shape[0]):
                 global_idx = batch_idx * test_loader.batch_size + i
                 sample = test_loader.dataset.samples[global_idx]
-                patient_idx, slice_idx = sample
-                patient_id = test_loader.dataset.patient_dirs[patient_idx].name
+                volume_id, slice_idx, _ = sample
 
                 mask_3ch = preds_bin[i]  # (3, H, W)
                 region_metrics = rano_calc.compute_all_regions(mask_3ch)
 
                 for region, metrics in region_metrics.items():
                     report.add(
-                        patient_id=patient_id,
+                        patient_id=volume_id,
                         slice_id=slice_idx,
                         region=region,
                         metrics=metrics,

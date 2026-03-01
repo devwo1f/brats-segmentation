@@ -21,6 +21,7 @@ env/
 
 # Data & model artifacts
 data/
+src/data/BraTS2020_TrainingData/
 checkpoints/
 *.pt
 *.pth

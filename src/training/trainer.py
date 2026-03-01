@@ -3,11 +3,10 @@ trainer.py — Training loop with mixed-precision, early stopping, and checkpoin
 """
 
 import os
-from pathlib import Path
 from typing import Dict, Optional
 
 import torch
-from torch import nn, Tensor
+from torch import nn
 from torch.utils.data import DataLoader
 from torch.amp import GradScaler, autocast
 from tqdm import tqdm
@@ -67,7 +66,7 @@ class Trainer:
         self.patience_counter: int = 0
 
         # Ensure checkpoint directory exists
-        Path(config.training.checkpoint_dir).mkdir(parents=True, exist_ok=True)
+        os.makedirs(config.training.checkpoint_dir, exist_ok=True)
 
     def fit(self) -> Dict[str, list]:
         """
@@ -134,13 +133,14 @@ class Trainer:
 
             self.optimizer.zero_grad()
 
-            if self.scaler is not None:
+            scaler = self.scaler
+            if scaler is not None:
                 with autocast(device_type="cuda"):
                     preds = self.model(images)
                     loss = self.criterion(preds, masks)
-                self.scaler.scale(loss).backward()
-                self.scaler.step(self.optimizer)
-                self.scaler.update()
+                scaler.scale(loss).backward()
+                scaler.step(self.optimizer)
+                scaler.update()
             else:
                 preds = self.model(images)
                 loss = self.criterion(preds, masks)
@@ -166,7 +166,8 @@ class Trainer:
             images = images.to(self.device, non_blocking=True)
             masks = masks.to(self.device, non_blocking=True)
 
-            if self.scaler is not None:
+            scaler = self.scaler
+            if scaler is not None:
                 with autocast(device_type="cuda"):
                     preds = self.model(images)
                     loss = self.criterion(preds, masks)
