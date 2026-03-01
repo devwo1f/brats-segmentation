@@ -9,7 +9,7 @@ from typing import Dict, Optional
 import torch
 from torch import nn, Tensor
 from torch.utils.data import DataLoader
-from torch.cuda.amp import GradScaler, autocast
+from torch.amp import GradScaler, autocast
 from tqdm import tqdm
 
 from src.training.config import TrainingConfig

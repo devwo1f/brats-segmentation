@@ -1,5 +1,5 @@
 data:
-  root_dir: "./data/BraTS2020_TrainingData/MICCAI_BraTS2020_TrainingData"
+  root_dir: "./src/data/BraTS2020_TrainingData/content/data"
   image_size: 240
   in_channels: 4
   modalities: ["t1", "t1ce", "t2", "flair"]

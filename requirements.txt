@@ -2,6 +2,8 @@ torch>=2.1
 torchvision>=0.16
 numpy
 nibabel
+h5py
+pandas
 opencv-python-headless
 Pillow
 albumentations
