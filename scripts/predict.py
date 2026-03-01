@@ -89,7 +89,7 @@ def main() -> None:
     with torch.no_grad():
         for batch_idx, (images, masks) in enumerate(test_loader):
             images = images.to(device, non_blocking=True)
-            preds = model(images)
+            preds = torch.sigmoid(model(images))
 
             # Binarize predictions
             preds_bin = (preds > args.threshold).cpu().numpy().astype(np.float32)

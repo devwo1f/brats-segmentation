@@ -57,6 +57,15 @@ def main() -> None:
     print(f"  Epochs:       {config.training.epochs}")
     print(f"  Mixed prec:   {config.training.mixed_precision}")
     print(f"  LR:           {config.training.learning_rate}")
+
+    import torch
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"  Device:       {device}", end="")
+    if torch.cuda.is_available():
+        print(f" ({torch.cuda.get_device_name(0)})")
+    else:
+        print(" (CPU — CUDA not available!)")
+    print(f"  PyTorch:      {torch.__version__}")
     print()
 
     # Create data loaders

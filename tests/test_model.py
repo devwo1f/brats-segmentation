@@ -57,12 +57,16 @@ class TestUNet:
         assert out.shape == (2, 3, 240, 240)
 
     def test_output_range(self):
-        """Output values should be in [0, 1] due to sigmoid."""
+        """Output should be raw logits (unbounded); sigmoid is applied in loss/inference."""
         model = UNet(in_channels=4, out_channels=3)
         x = torch.randn(1, 4, 240, 240)
         out = model(x)
-        assert out.min() >= 0.0
-        assert out.max() <= 1.0
+        # Logits can be any real value; verify they're finite
+        assert torch.isfinite(out).all()
+        # After sigmoid, values should be in [0, 1]
+        probs = torch.sigmoid(out)
+        assert probs.min() >= 0.0
+        assert probs.max() <= 1.0
 
     def test_parameter_count_reasonable(self):
         """Parameter count should be in a reasonable range for U-Net."""

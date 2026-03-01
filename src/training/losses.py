@@ -84,7 +84,7 @@ class BCEDiceLoss(nn.Module):
     ) -> None:
         super().__init__()
         self.alpha = alpha
-        self.bce = nn.BCELoss()
+        self.bce = nn.BCEWithLogitsLoss()
         self.dice = MultiClassDiceLoss(
             smooth=smooth, channel_weights=channel_weights
         )
@@ -92,12 +92,12 @@ class BCEDiceLoss(nn.Module):
     def forward(self, pred: Tensor, target: Tensor) -> Tensor:
         """
         Args:
-            pred:   (B, C, H, W) predictions in [0, 1].
+            pred:   (B, C, H, W) raw logits from the model.
             target: (B, C, H, W) ground truth binary masks.
 
         Returns:
             Scalar combined BCE + Dice loss.
         """
         bce_loss = self.bce(pred, target)
-        dice_loss = self.dice(pred, target)
+        dice_loss = self.dice(torch.sigmoid(pred), target)
         return self.alpha * bce_loss + (1.0 - self.alpha) * dice_loss

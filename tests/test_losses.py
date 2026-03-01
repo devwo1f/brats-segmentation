@@ -47,27 +47,28 @@ class TestMultiClassDiceLoss:
 
 
 class TestBCEDiceLoss:
-    """Tests for the combined BCEDiceLoss."""
+    """Tests for the combined BCEDiceLoss (expects raw logits)."""
 
     def test_perfect_prediction(self):
-        """Perfect prediction should yield very low loss."""
+        """High confidence logits matching target should yield very low loss."""
         loss_fn = BCEDiceLoss()
         target = torch.ones(2, 3, 64, 64)
-        # Use values close to 1 but not exactly 1 (for BCE stability)
-        pred = torch.full((2, 3, 64, 64), 0.999)
+        # Large positive logits → sigmoid ≈ 1.0 (perfect match for target=1)
+        pred = torch.full((2, 3, 64, 64), 7.0)
         loss = loss_fn(pred, target)
         assert loss.item() < 0.05
 
     def test_returns_scalar(self):
         loss_fn = BCEDiceLoss()
-        pred = torch.rand(2, 3, 64, 64).clamp(0.01, 0.99)
+        # Use random logits (unbounded, not clamped to 0-1)
+        pred = torch.randn(2, 3, 64, 64)
         target = torch.randint(0, 2, (2, 3, 64, 64)).float()
         loss = loss_fn(pred, target)
         assert loss.dim() == 0
 
     def test_alpha_balance(self):
         """Different alpha values should produce different losses."""
-        pred = torch.rand(2, 3, 32, 32).clamp(0.01, 0.99)
+        pred = torch.randn(2, 3, 32, 32)
         target = torch.randint(0, 2, (2, 3, 32, 32)).float()
 
         loss_bce_heavy = BCEDiceLoss(alpha=0.9)(pred, target)
@@ -75,3 +76,4 @@ class TestBCEDiceLoss:
 
         assert isinstance(loss_bce_heavy.item(), float)
         assert isinstance(loss_dice_heavy.item(), float)
+

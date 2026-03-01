@@ -46,10 +46,10 @@ class SegmentationMetrics:
         Accumulate statistics from a batch.
 
         Args:
-            pred:   (B, C, H, W) predictions in [0, 1].
+            pred:   (B, C, H, W) raw logits or probabilities.
             target: (B, C, H, W) ground truth binary masks.
         """
-        pred_bin = (pred > self.threshold).float()
+        pred_bin = (torch.sigmoid(pred) > self.threshold).float()
 
         for c in range(self.num_classes):
             p = pred_bin[:, c].reshape(-1)

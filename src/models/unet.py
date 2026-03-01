@@ -69,10 +69,7 @@ class UNet(BaseSegmentationModel):
             self.decoders.append(DecoderBlock(d_in, d_out))
 
         # ----- Output head -----
-        self.head = nn.Sequential(
-            nn.Conv2d(encoder_channels[0], out_channels, kernel_size=1),
-            nn.Sigmoid(),
-        )
+        self.head = nn.Conv2d(encoder_channels[0], out_channels, kernel_size=1)
 
     def forward(self, x: Tensor) -> Tensor:
         """
